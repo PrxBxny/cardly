@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Добавление карточки и создание новой колоды, итоги недели.">
+  <title>Добавить карточку: Вспомни</title>
+  <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/add.js" defer></script>
+  <script src="js/nav.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <img src="img/logo.png" alt="" width="42" height="42">
+        <span>Вспомни</span>
+      </a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="decks.html">Мои колоды</a></li>
+          <li><a href="train.html">Тренировка</a></li>
+          <li><a href="add.html" aria-current="page">Добавить</a></li>
+          <li><a href="account.html">Аккаунт</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container">
+      <div class="page-head">
+        <h1>Добавить карточку</h1>
+        <p class="lead">Впишите слово и перевод. Новая карточка сразу попадёт в выбранную колоду.</p>
+      </div>
+
+      <div class="two-columns">
+        <div>
+          <form class="panel" id="card-form" novalidate aria-labelledby="card-form-title">
+            <h2 id="card-form-title">Новая карточка</h2>
+            <p class="message message-ok" id="card-status" role="status" hidden></p>
+            <div class="field">
+              <label for="card-deck">Колода</label>
+              <select id="card-deck" name="deck">
+                <option value="en-b1" data-lang="en">Английский: базовая лексика B1</option>
+                <option value="en-phrasal" data-lang="en">Английский: фразовые глаголы</option>
+                <option value="en-it" data-lang="en">Английский для IT</option>
+                <option value="de-verbs" data-lang="de">Немецкий: глаголы с предлогами</option>
+                <option value="de-a1" data-lang="de">Немецкий: A1 для начинающих</option>
+                <option value="es-food" data-lang="es">Испанский: еда и рестораны</option>
+                <option value="es-travel" data-lang="es">Испанский: в путешествии</option>
+                <option value="fr-basic" data-lang="fr">Французский: первые 100 слов</option>
+                <option value="fr-cafe" data-lang="fr">Французский: в кафе и на улице</option>
+                <option value="ja-hira" data-lang="ja">Японский: хирагана</option>
+                <option value="ja-n5" data-lang="ja">Японский: слова уровня N5</option>
+                <option value="zh-hsk1" data-lang="zh-CN">Китайский: HSK 1</option>
+                <option value="it-travel" data-lang="it">Итальянский: путешествия</option>
+                <option value="ko-basic" data-lang="ko">Корейский: базовые слова</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="card-word">Слово</label>
+              <input type="text" id="card-word" name="word" aria-describedby="card-word-error">
+              <p class="field-error" id="card-word-error"></p>
+            </div>
+            <div class="field">
+              <label for="card-translation">Перевод</label>
+              <input type="text" id="card-translation" name="translation"
+                aria-describedby="card-translation-error dictionary-status">
+              <p class="field-error" id="card-translation-error"></p>
+              <button class="btn btn-secondary btn-small" type="button" id="dictionary-button">Заполнить из
+                словаря</button>
+              <p class="field-hint" id="dictionary-status" role="status">Нет под рукой перевода? Подставим из
+                онлайн-словаря.</p>
+            </div>
+            <div class="field">
+              <label for="card-example">Пример (необязательно)</label>
+              <input type="text" id="card-example" name="example" aria-describedby="card-example-error">
+              <p class="field-error" id="card-example-error"></p>
+            </div>
+            <button class="btn btn-primary" type="submit">Добавить карточку</button>
+          </form>
+
+          <form class="panel" id="new-deck" novalidate aria-labelledby="deck-form-title">
+            <h2 id="deck-form-title">Новая колода</h2>
+            <p class="message message-ok" id="deck-status" role="status" hidden></p>
+            <div class="field">
+              <label for="deck-title">Название</label>
+              <input type="text" id="deck-title" name="title" aria-describedby="deck-title-error">
+              <p class="field-error" id="deck-title-error"></p>
+            </div>
+            <div class="field">
+              <label for="deck-language">Язык</label>
+              <select id="deck-language" name="language" aria-describedby="deck-language-error">
+                <option value="">Выберите язык</option>
+                <option value="en">Английский</option>
+                <option value="de">Немецкий</option>
+                <option value="es">Испанский</option>
+                <option value="fr">Французский</option>
+                <option value="it">Итальянский</option>
+                <option value="ja">Японский</option>
+                <option value="zh-CN">Китайский</option>
+                <option value="ko">Корейский</option>
+              </select>
+              <p class="field-error" id="deck-language-error"></p>
+            </div>
+            <div class="field">
+              <label for="deck-description">Описание (необязательно)</label>
+              <textarea id="deck-description" name="description" aria-describedby="deck-description-error"></textarea>
+              <p class="field-error" id="deck-description-error"></p>
+            </div>
+            <button class="btn btn-primary" type="submit">Создать колоду</button>
+          </form>
+        </div>
+
+        <div>
+          <section class="panel" aria-labelledby="week-title">
+            <h2 id="week-title">Итоги недели</h2>
+            <dl class="stats">
+              <div>
+                <dt>Добавлено</dt>
+                <dd id="added-count">14</dd>
+              </div>
+              <div>
+                <dt>Повторено</dt>
+                <dd>63</dd>
+              </div>
+              <div>
+                <dt>Выучено</dt>
+                <dd>5</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="panel" aria-labelledby="recent-title">
+            <h2 id="recent-title">Последние добавленные</h2>
+            <ul class="recent" id="recent-list"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        © 2026 Вспомни. Слова, которые остаются в памяти.
+        Учебный проект по дисциплине «Введение в интернет-технологии».
+      </p>
+    </div>
+  </footer>
+</body>
+
+</html>

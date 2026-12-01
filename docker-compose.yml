@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: vspomni_app
+    ports:
+      - "8000:8000"
+    environment:
+      # В продакшене SECRET_KEY лучше передавать через .env на сервере
+      - DATABASE_URL=sqlite:////app/backend/vspomni.db
+      - SECRET_KEY=super_secret_key_change_me_in_production
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+      - CORS_ORIGINS=*
+    volumes:
+      # Монтируем файл базы данных, чтобы данные сохранялись между перезапусками
+      - ./backend/vspomni.db:/app/backend/vspomni.db

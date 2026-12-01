@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Тренировка карточек: покажите ответ и оцените, насколько легко вы его вспомнили.">
+  <title>Тренировка: Вспомни</title>
+  <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/train.js" defer></script>
+  <script src="js/nav.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <img src="img/logo.png" alt="" width="42" height="42">
+        <span>Вспомни</span>
+      </a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="decks.html">Мои колоды</a></li>
+          <li><a href="train.html" aria-current="page">Тренировка</a></li>
+          <li><a href="add.html">Добавить</a></li>
+          <li><a href="account.html">Аккаунт</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container">
+      <div class="page-head">
+        <h1>Тренировка</h1>
+        <p class="lead">Колода «<span id="train-deck-title">Загрузка...</span>». Вспомните перевод, затем откройте ответ
+          и оцените его.</p>
+        </p>
+      </div>
+
+      <p class="result-count" id="counter" role="status">Карточка 1 из 12</p>
+      <progress id="session-progress" value="0" max="12" aria-label="Прогресс тренировки">0</progress>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <div class="study-card" id="study-card">
+          <p class="study-word" id="word"></p>
+
+          <div class="study-answer" id="answer" hidden>
+            <p class="study-translation" id="translation"></p>
+            <p class="study-example" id="example"></p>
+          </div>
+
+          <button class="btn btn-primary" type="button" id="show-answer">Показать ответ</button>
+
+          <div class="rating" id="rating" hidden>
+            <button class="rate-again" type="button" data-grade="again">Снова <small>сегодня</small></button>
+            <button class="rate-hard" type="button" data-grade="hard">Трудно <small>через 2 дня</small></button>
+            <button class="rate-easy" type="button" data-grade="easy">Легко <small>через 7 дней</small></button>
+          </div>
+        </div>
+
+        <div class="study-card" id="result" hidden>
+          <h2>Тренировка завершена</h2>
+          <p id="result-text"></p>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="button" id="restart">Пройти ещё раз</button>
+            <a class="btn btn-secondary" href="account.html">Мой прогресс</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        © 2026 Вспомни. Слова, которые остаются в памяти.
+        Учебный проект по дисциплине «Введение в интернет-технологии».
+      </p>
+    </div>
+  </footer>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Список колод карточек с поиском по языку и названию.">
+  <title>Мои колоды: Вспомни</title>
+  <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/decks.js" defer></script>
+  <script src="js/nav.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <img src="img/logo.png" alt="" width="42" height="42">
+        <span>Вспомни</span>
+      </a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="decks.html" aria-current="page">Мои колоды</a></li>
+          <li><a href="train.html">Тренировка</a></li>
+          <li><a href="add.html">Добавить</a></li>
+          <li><a href="account.html">Аккаунт</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container">
+      <div class="page-head">
+        <h1>Мои колоды</h1>
+        <p class="lead">Все ваши колоды в одном месте. Найдите нужную по названию или языку.</p>
+      </div>
+
+      <form class="panel filters" id="filters" aria-label="Поиск и сортировка колод">
+        <div class="field">
+          <label for="search">Поиск по названию</label>
+          <input type="search" id="search" name="q" placeholder="Например, глаголы">
+        </div>
+        <div class="field">
+          <label for="language">Язык</label>
+          <select id="language" name="language">
+            <option value="">Все языки</option>
+            <option value="en">Английский</option>
+            <option value="de">Немецкий</option>
+            <option value="es">Испанский</option>
+            <option value="fr">Французский</option>
+            <option value="it">Итальянский</option>
+            <option value="ja">Японский</option>
+            <option value="zh">Китайский</option>
+            <option value="ko">Корейский</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">Сортировка</label>
+          <select id="sort" name="sort">
+            <option value="title">По названию</option>
+            <option value="progress">По прогрессу</option>
+            <option value="size">По числу карточек</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Показать</button>
+      </form>
+
+      <p class="result-count">Колод: <span id="result-count">14</span></p>
+      <p class="message" id="empty-message" role="status" hidden>
+        Ничего не найдено. Измените запрос или выберите другой язык.
+      </p>
+      <ul class="deck-list" id="deck-list">
+        <!-- Сюда JS будет вставлять карточки -->
+      </ul>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        © 2026 Вспомни. Слова, которые остаются в памяти.
+        Учебный проект по дисциплине «Введение в интернет-технологии».
+      </p>
+    </div>
+  </footer>
+</body>
+
+</html>

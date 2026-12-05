@@ -26,6 +26,56 @@
 
 ---
 
+## Как запустить
+
+Все команды выполняются из папки `backend/`:
+
+```bash
+cd backend
+```
+
+### 1. Виртуальное окружение и зависимости
+Windows (PowerShell):
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Linux / macOS:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Переменные окружения
+Скопируйте шаблон `.env.example` в `.env` и при необходимости замените `SECRET_KEY`:
+```bash
+cp .env.example .env
+```
+
+### 3. Наполнение базы демонстрационными данными
+```bash
+python seed.py
+```
+Будет создан тестовый пользователь и 15 колод с карточками:
+* **Email:** `demo@example.com`
+* **Пароль:** `password123`
+
+### 4. Запуск сервера
+```bash
+uvicorn app.main:app --reload
+```
+После запуска приложение доступно в браузере по адресу `http://127.0.0.1:8000`, документация API (Swagger) — по адресу `http://127.0.0.1:8000/docs`.
+
+### 5. Запуск тестов
+```bash
+pytest
+```
+
+---
+
 ## Структура базы данных и связи таблиц
 Проект использует реляционную базу данных SQLite (файл `backend/vspomni.db`, при подключении включён `PRAGMA foreign_keys=ON`).
 
@@ -78,7 +128,7 @@
 
 ## Структура проекта
 ```text
-vspomni/
+cardly/
 ├── backend/
 │   ├── app/
 │   │   ├── models/          # ORM-модели SQLAlchemy (user, deck, card, review_log)
@@ -104,3 +154,4 @@ vspomni/
 ├── .gitignore
 ├── pyproject.toml
 └── README.md
+```

@@ -1,54 +1,66 @@
 function updateNavigation() {
-    const navList = document.querySelector(".site-nav ul");
-    if (!navList) return;
+  const navList = document.querySelector(".site-nav ul");
+  if (!navList) return;
 
-    // 1. Удаляем динамические кнопки, если они уже есть (чтобы избежать дублей)
-    const dynamicItems = navList.querySelectorAll(".nav-dynamic");
-    dynamicItems.forEach(item => item.remove());
+  // Удаляем динамические пункты, если функция вызывается повторно (например, из pageshow)
+  navList.querySelectorAll(".nav-dynamic").forEach((item) => item.remove());
 
-    // 2. Удаляем статичную ссылку на аккаунт из HTML (если она есть)
-    const staticAccount = Array.from(navList.querySelectorAll("a")).find(a => a.href.includes("account.html"));
-    if (staticAccount) {
-        staticAccount.parentElement.remove();
+  // Удаляем статичную ссылку на аккаунт из HTML
+  const staticAccount = Array.from(navList.querySelectorAll("a")).find((a) =>
+    a.getAttribute("href")?.includes("account.html")
+  );
+  if (staticAccount) {
+    staticAccount.parentElement.remove();
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const token = localStorage.getItem("token");
+
+  if (token) {
+    const liAccount = document.createElement("li");
+    liAccount.className = "nav-dynamic";
+    const aAccount = document.createElement("a");
+    aAccount.href = "account.html";
+    aAccount.textContent = "Аккаунт";
+    if (currentPage === "account.html") {
+      aAccount.setAttribute("aria-current", "page");
     }
+    liAccount.appendChild(aAccount);
 
-    const token = localStorage.getItem("token");
+    const liLogout = document.createElement("li");
+    liLogout.className = "nav-dynamic";
+    const aLogout = document.createElement("a");
+    aLogout.href = "#";
+    aLogout.id = "nav-logout";
+    aLogout.className = "nav-logout";
+    aLogout.textContent = "Выйти";
+    aLogout.addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("token");
+      window.location.href = "index.html";
+    });
+    liLogout.appendChild(aLogout);
 
-    // 3. Создаем элементы
-    if (token) {
-        // Если вошел
-        const liAccount = document.createElement("li");
-        liAccount.className = "nav-dynamic";
-        liAccount.innerHTML = `<a href="account.html">Аккаунт</a>`;
-
-        const liLogout = document.createElement("li");
-        liLogout.className = "nav-dynamic";
-        liLogout.innerHTML = `<a href="#" id="nav-logout" style="color: var(--again)">Выйти</a>`;
-
-        navList.appendChild(liAccount);
-        navList.appendChild(liLogout);
-
-        // Обработчик кнопки "Выйти"
-        document.getElementById("nav-logout").addEventListener("click", (e) => {
-            e.preventDefault();
-            localStorage.removeItem("token");
-            window.location.href = "index.html";
-        });
-    } else {
-        // Если не вошел
-        const liLogin = document.createElement("li");
-        liLogin.className = "nav-dynamic";
-        liLogin.innerHTML = `<a href="login.html">Войти</a>`;
-        navList.appendChild(liLogin);
+    navList.append(liAccount, liLogout);
+  } else {
+    const liLogin = document.createElement("li");
+    liLogin.className = "nav-dynamic";
+    const aLogin = document.createElement("a");
+    aLogin.href = "login.html";
+    aLogin.textContent = "Войти";
+    if (currentPage === "login.html") {
+      aLogin.setAttribute("aria-current", "page");
     }
+    liLogin.appendChild(aLogin);
+
+    navList.appendChild(liLogin);
+  }
 }
 
-// Запускаем при обычной загрузке страницы
 document.addEventListener("DOMContentLoaded", updateNavigation);
 
-// Запускаем, если страница восстановлена из кэша браузера (кнопки Назад/Вперед)
 window.addEventListener("pageshow", (event) => {
-    if (event.persisted) {
-        updateNavigation();
-    }
+  if (event.persisted) {
+    updateNavigation();
+  }
 });

@@ -105,9 +105,9 @@ async function loadTrainingData() {
       sessionProgress.max = 1;
       sessionProgress.value = 1;
       studyCard.innerHTML = `
-        <h2>На сегодня всё повторено! 🎉</h2>
+        <h2>На сегодня всё повторено!</h2>
         <p>В этой колоде пока нет карточек, которым пора на повторение.</p>
-        <div class="form-actions" style="justify-content: center;">
+        <div class="form-actions form-actions-center">
           <a class="btn btn-primary" href="deck.html?id=${deckId}">Открыть колоду</a>
           <a class="btn btn-secondary" href="add.html?deck_id=${deckId}">Добавить слова</a>
         </div>

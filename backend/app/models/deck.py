@@ -1,6 +1,8 @@
-from datetime import datetime
-from sqlalchemy import DateTime, String, ForeignKey, func
+from datetime import UTC, datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.database import Base
 
 
@@ -13,16 +15,15 @@ class Deck(Base):
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
-
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
 
     # Связи (Relationships)
-    # Позволяет обращаться к колоде как `deck.cards` (получить все карточки)
-    cards: Mapped[list["Card"]] = relationship(back_populates="deck", cascade="all, delete-orphan") # type: ignore
-    owner: Mapped["User"] = relationship(back_populates="decks") # type: ignore
-    # ---cascade---
-    # Если удаляется родитель (Пользователь), удали и всех его детей (Колоды).
-    # А если колоду просто отвязали от пользователя (сделали owner_id = None), удали её как сироту (orphan)
+    cards: Mapped[list["Card"]] = relationship(
+        back_populates="deck", cascade="all, delete-orphan"
+    )  # type: ignore
+    owner: Mapped["User"] = relationship(back_populates="decks")  # type: ignore
 
     @property
     def total_cards(self) -> int:
@@ -31,3 +32,8 @@ class Deck(Base):
     @property
     def learned_cards(self) -> int:
         return sum(1 for card in self.cards if card.status == "learned")
+
+    @property
+    def due_cards(self) -> int:
+        now = datetime.now(UTC).replace(tzinfo=None)
+        return sum(1 for card in self.cards if card.next_review_at <= now)

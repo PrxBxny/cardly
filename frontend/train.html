@@ -38,17 +38,23 @@
     <div class="container">
       <div class="page-head">
         <h1>Тренировка</h1>
-        <p class="lead">Колода «<span id="train-deck-title">Загрузка...</span>». Вспомните перевод, затем откройте ответ
+        <p class="lead" id="train-lead">Колода «<span id="train-deck-title">Загрузка...</span>». Вспомните перевод, затем откройте ответ
           и оцените его.</p>
-        </p>
       </div>
 
-      <p class="result-count" id="counter" role="status">Карточка 1 из 12</p>
-      <progress id="session-progress" value="0" max="12" aria-label="Прогресс тренировки">0</progress>
+      <p class="result-count" id="counter" role="status">Загрузка...</p>
+      <progress id="session-progress" value="0" max="1" aria-label="Прогресс тренировки">0</progress>
     </div>
 
     <section class="section">
       <div class="container">
+        <div id="deck-picker" hidden>
+          <p class="message" id="train-empty" hidden>
+            У вас пока нет колод. <a href="add.html#new-deck">Создайте первую колоду</a>, чтобы начать тренировку.
+          </p>
+          <ul class="deck-list" id="train-deck-list"></ul>
+        </div>
+
         <div class="study-card" id="study-card">
           <p class="study-word" id="word"></p>
 
@@ -61,8 +67,8 @@
 
           <div class="rating" id="rating" hidden>
             <button class="rate-again" type="button" data-grade="again">Снова <small>сегодня</small></button>
-            <button class="rate-hard" type="button" data-grade="hard">Трудно <small>через 2 дня</small></button>
-            <button class="rate-easy" type="button" data-grade="easy">Легко <small>через 7 дней</small></button>
+            <button class="rate-hard" type="button" data-grade="hard">Трудно <small>через 1 день</small></button>
+            <button class="rate-easy" type="button" data-grade="easy">Легко <small>через 4 дня</small></button>
           </div>
         </div>
 
@@ -70,8 +76,8 @@
           <h2>Тренировка завершена</h2>
           <p id="result-text"></p>
           <div class="form-actions">
-            <button class="btn btn-primary" type="button" id="restart">Пройти ещё раз</button>
-            <a class="btn btn-secondary" href="account.html">Мой прогресс</a>
+            <button class="btn btn-primary" type="button" id="restart">Проверить ещё раз</button>
+            <a class="btn btn-secondary" id="back-to-deck" href="decks.html">К колоде</a>
           </div>
         </div>
       </div>

@@ -1,18 +1,23 @@
 from sqlalchemy.orm import Session
-from app.models.deck import Deck
+
 from app.models.card import Card
-from app.repositories import decks as decks_repo
+from app.models.deck import Deck
 from app.repositories import cards as cards_repo
+from app.repositories import decks as decks_repo
+from app.services import srs
 
 
 class DeckNotFound(Exception):
     pass
 
+
 class CardNotFound(Exception):
     pass
 
 
-def create_new_deck(db: Session, owner_id: int, title: str, language: str, description: str | None) -> Deck:
+def create_new_deck(
+    db: Session, owner_id: int, title: str, language: str, description: str | None
+) -> Deck:
     return decks_repo.create(db, title, language, description, owner_id)
 
 
@@ -28,11 +33,15 @@ def get_deck_or_404(db: Session, deck_id: int, user_id: int) -> Deck:
     return deck
 
 
-def add_card_to_deck(db: Session, deck_id: int, user_id: int, word: str, translation: str, example: str | None) -> Card:
-    # Сначала проверяем, что колода существует и принадлежит этому юзеру
+def add_card_to_deck(
+    db: Session,
+    deck_id: int,
+    user_id: int,
+    word: str,
+    translation: str,
+    example: str | None,
+) -> Card:
     deck = get_deck_or_404(db, deck_id, user_id)
-
-    # Создаем карточку
     return cards_repo.create(db, word, translation, example, deck.id)
 
 
@@ -42,32 +51,36 @@ def get_deck_cards(db: Session, deck_id: int, user_id: int) -> list[Card]:
 
 
 def review_card(db: Session, card_id: int, user_id: int, grade: str) -> Card:
-    # Находим карточку
     card = cards_repo.get_by_id(db, card_id)
     if not card:
         raise CardNotFound()
 
-    # Проверяем права (карточка должна лежать в колоде пользователя)
-    # Используем функцию, которую мы уже писали ранее, она выбросит ошибку, если колода чужая
     try:
         get_deck_or_404(db, card.deck_id, user_id)
     except DeckNotFound:
-        raise CardNotFound() # Скрываем, что карточка существует, если она не наша
+        raise CardNotFound()
 
-    # Определяем новый статус на основе оценки
-    status_mapping = {
-        "easy": "learned",
-        "hard": "learning",
-        "again": "new"
-    }
-    new_status = status_mapping[grade]
+    now = srs.utcnow()
+    result = srs.calculate_next_review(
+        interval_days=card.interval_days,
+        ease_factor=card.ease_factor,
+        repetitions=card.repetitions,
+        grade=grade,
+        now=now,
+    )
 
-    # Сохраняем
-    return cards_repo.update_status(db, card, new_status)
+    return cards_repo.update_review(
+        db,
+        card,
+        status=result.status,
+        interval_days=result.interval_days,
+        ease_factor=result.ease_factor,
+        repetitions=result.repetitions,
+        next_review_at=result.next_review_at,
+        last_reviewed_at=now,
+    )
 
 
 def get_due_cards(db: Session, deck_id: int, user_id: int) -> list[Card]:
-    # Проверяем права на колоду
     deck = get_deck_or_404(db, deck_id, user_id)
-    # Возвращаем только невыученные
-    return cards_repo.get_due_by_deck(db, deck.id)
+    return cards_repo.get_due_by_deck(db, deck.id, srs.utcnow())

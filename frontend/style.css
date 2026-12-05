@@ -466,6 +466,11 @@ textarea[aria-invalid="true"] {
   color: #14633f;
 }
 
+.message-error {
+  background: #fbe4e2;
+  color: #9e231b;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,51 +1,72 @@
 // js/api.js
-const API_URL = ''; // Пустая строка, чтобы запросы шли на тот же домен, где открыт сайт
+const API_URL = ""; // Пустая строка, чтобы запросы шли на тот же домен, где открыт сайт
 
-// Универсальная функция для запросов
+async function parseResponseBody(response) {
+  if (response.status === 204) {
+    return null;
+  }
+
+  const text = await response.text();
+  if (!text) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
 async function apiFetch(endpoint, options = {}) {
-    const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
 
-    // Базовые заголовки
-    const headers = {
-        'Content-Type': 'application/json',
-        ...options.headers,
-    };
+  const headers = {
+    ...options.headers,
+  };
 
-    // Если токен есть, добавляем его
-    if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-    }
+  if (options.body && !(options.body instanceof FormData) && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
-    const response = await fetch(`${API_URL}${endpoint}`, {
-        ...options,
-        headers,
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers,
     });
+  } catch {
+    throw new Error("Не удалось связаться с сервером. Проверьте подключение или работу бэкенда.");
+  }
 
-    // Если токен просрочен или неверен (401), выкидываем на страницу входа
-    if (response.status === 401 && !endpoint.includes('/auth/')) {
-        localStorage.removeItem('token');
-        window.location.href = 'login.html';
-        throw new Error('Неавторизован');
+  // Если токен просрочен или неверен (401), выкидываем на страницу входа
+  if (response.status === 401 && !endpoint.includes("/auth/")) {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+    throw new Error("Неавторизован");
+  }
+
+  const data = await parseResponseBody(response);
+
+  if (!response.ok) {
+    let errorMessage = `Ошибка запроса (${response.status})`;
+
+    if (data && typeof data === "object" && data.detail) {
+      if (typeof data.detail === "string") {
+        errorMessage = data.detail;
+      } else if (Array.isArray(data.detail)) {
+        errorMessage = data.detail.map((err) => err.msg).join(". ");
+      }
+    } else if (typeof data === "string" && data.trim()) {
+      errorMessage = `Ошибка сервера (${response.status})`;
     }
 
-    const data = await response.json();
+    throw new Error(errorMessage);
+  }
 
-    if (!response.ok) {
-        let errorMessage = 'Ошибка запроса';
-
-        if (data && data.detail) {
-            if (typeof data.detail === 'string') {
-                // Обычная ошибка (например, 401 неверный пароль или 409 почта занята)
-                errorMessage = data.detail;
-            } else if (Array.isArray(data.detail)) {
-                // Ошибка валидации 422 (пароль короткий, почта неверная и т.д.)
-                // Собираем все сообщения в одну строку
-                errorMessage = data.detail.map(err => err.msg).join('. ');
-            }
-        }
-
-        throw new Error(errorMessage);
-    }
-
-    return data;
+  return data;
 }

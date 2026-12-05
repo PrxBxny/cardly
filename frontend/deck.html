@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Колода из 120 слов уровня B1: описание, прогресс и список карточек.">
-  <title>Английский: базовая лексика B1: Вспомни</title>
+  <meta name="description" content="Описание колоды, прогресс и список карточек.">
+  <title>Колода: Вспомни</title>
   <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
   <script src="js/api.js" defer></script>
@@ -48,6 +48,7 @@
           <ul class="facts">
             <li><strong>Язык:</strong> <span id="deck-language">...</span></li>
             <li><strong>Карточек:</strong> <span id="deck-count">0</span></li>
+            <li><strong>К повторению сейчас:</strong> <span id="deck-due">0</span></li>
           </ul>
           <a class="btn btn-primary" id="deck-train-btn" href="#">Тренировать</a>
         </div>
@@ -65,6 +66,7 @@
                 <th scope="col">Слово</th>
                 <th scope="col">Перевод</th>
                 <th scope="col">Статус</th>
+                <th scope="col">Повторение</th>
               </tr>
             </thead>
             <tbody id="cards-tbody">

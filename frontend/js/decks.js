@@ -8,16 +8,18 @@ const deckList = document.getElementById("deck-list");
 const resultCount = document.getElementById("result-count");
 const emptyMessage = document.getElementById("empty-message");
 
-let allDecks = []; // Здесь будем хранить колоды, полученные с сервера
+let allDecks = [];
 
-// Функция для отрисовки одной колоды
 function createDeckCard(deck) {
+  const percent =
+    deck.total_cards > 0 ? Math.round((deck.learned_cards / deck.total_cards) * 100) : 0;
+
   const li = document.createElement("li");
   li.className = "deck-card";
   li.dataset.title = deck.title;
   li.dataset.language = deck.language;
-  li.dataset.progress = "0";
-  li.dataset.size = "0";
+  li.dataset.progress = String(percent);
+  li.dataset.size = String(deck.total_cards);
 
   const body = document.createElement("div");
   body.className = "deck-body";
@@ -31,12 +33,9 @@ function createDeckCard(deck) {
 
   const meta = document.createElement("p");
   meta.className = "deck-meta";
-  // Показываем реальное количество карточек
-  meta.textContent = `Карточек: ${deck.total_cards}`;
+  meta.textContent = `Карточек: ${deck.total_cards} · К повторению: ${deck.due_cards}`;
 
   const progress = document.createElement("progress");
-  // Считаем процент (если карточек 0, ставим 0%, чтобы не было деления на ноль)
-  const percent = deck.total_cards > 0 ? Math.round((deck.learned_cards / deck.total_cards) * 100) : 0;
   progress.value = percent;
   progress.max = 100;
   progress.setAttribute("aria-label", `Выучено ${percent}%`);
@@ -51,29 +50,26 @@ function createDeckCard(deck) {
   return li;
 }
 
-
-// Главная функция: загрузка и отрисовка
 async function loadDecks() {
   try {
-    // Запрашиваем колоды с бэкенда
-    allDecks = await apiFetch('/api/decks/');
+    allDecks = await apiFetch("/api/decks/");
+    deckList.innerHTML = "";
 
-    // Очищаем список
-    deckList.innerHTML = '';
-
-    // Рисуем каждую
     for (const deck of allDecks) {
       deckList.appendChild(createDeckCard(deck));
     }
 
-    updateCatalog(); // Применяем фильтры/сортировку
+    updateCatalog();
   } catch (error) {
     console.error("Ошибка загрузки:", error);
-    deckList.innerHTML = `<p class="message message-error">Не удалось загрузить колоды. Обновите страницу.</p>`;
+    deckList.innerHTML = "";
+    resultCount.textContent = "0";
+    emptyMessage.textContent = error.message || "Не удалось загрузить колоды. Обновите страницу.";
+    emptyMessage.className = "message message-error";
+    emptyMessage.hidden = false;
   }
 }
 
-// Логика фильтрации и сортировки (осталась почти без изменений)
 function sortCards(cards, mode) {
   if (mode === "title") {
     cards.sort((a, b) => a.dataset.title.localeCompare(b.dataset.title, "ru"));
@@ -82,7 +78,9 @@ function sortCards(cards, mode) {
   } else if (mode === "size") {
     cards.sort((a, b) => Number(b.dataset.size) - Number(a.dataset.size));
   }
-  for (const card of cards) { deckList.appendChild(card); }
+  for (const card of cards) {
+    deckList.appendChild(card);
+  }
 }
 
 function updateCatalog() {
@@ -100,13 +98,17 @@ function updateCatalog() {
 
   sortCards(cards, sortSelect.value);
   resultCount.textContent = visibleCount;
+  emptyMessage.textContent = "Ничего не найдено. Измените запрос или выберите другой язык.";
+  emptyMessage.className = "message";
   emptyMessage.hidden = visibleCount > 0;
 }
 
-filtersForm.addEventListener("submit", (e) => { e.preventDefault(); updateCatalog(); });
+filtersForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  updateCatalog();
+});
 searchInput.addEventListener("input", updateCatalog);
 languageSelect.addEventListener("change", updateCatalog);
 sortSelect.addEventListener("change", updateCatalog);
 
-// Запускаем!
 loadDecks();

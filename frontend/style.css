@@ -220,6 +220,36 @@ a {
   background: var(--surface);
 }
 
+.btn-danger {
+  background: transparent;
+  border-color: var(--again);
+  color: var(--again);
+}
+
+.btn-danger:hover {
+  background: var(--again);
+  color: #fff;
+}
+
+.btn-table {
+  padding: 0.25rem 0.6rem;
+  border-width: 1px;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
 /* Главная: первый экран ----- */
 .hero {
   padding: 2.5rem 0;

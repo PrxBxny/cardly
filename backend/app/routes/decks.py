@@ -1,11 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
-from app.schemas.card import CardCreate, CardRead, CardReview, CardReviewResult
-from app.schemas.deck import DeckCreate, DeckRead
+from app.schemas.card import (
+    CardCreate,
+    CardRead,
+    CardReview,
+    CardReviewResult,
+    CardUpdate,
+)
+from app.schemas.deck import DeckCreate, DeckRead, DeckUpdate
 from app.services import decks as decks_service
 
 router = APIRouter(prefix="/api/decks", tags=["decks"])
@@ -44,6 +50,36 @@ def get_deck(
         raise HTTPException(status_code=404, detail="Колода не найдена")
 
 
+@router.patch("/{deck_id}", response_model=DeckRead)
+def update_deck(
+    deck_id: int,
+    data: DeckUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Обновить название, язык или описание колоды"""
+    try:
+        return decks_service.update_deck(
+            db, deck_id, current_user.id, data.model_dump(exclude_unset=True)
+        )
+    except decks_service.DeckNotFound:
+        raise HTTPException(status_code=404, detail="Колода не найдена")
+
+
+@router.delete("/{deck_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_deck(
+    deck_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Удалить колоду и все её карточки"""
+    try:
+        decks_service.delete_deck(db, deck_id, current_user.id)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except decks_service.DeckNotFound:
+        raise HTTPException(status_code=404, detail="Колода не найдена")
+
+
 @router.get("/{deck_id}/cards", response_model=list[CardRead])
 def get_deck_cards(
     deck_id: int,
@@ -73,6 +109,36 @@ def create_card(
         )
     except decks_service.DeckNotFound:
         raise HTTPException(status_code=404, detail="Колода не найдена")
+
+
+@router.patch("/cards/{card_id}", response_model=CardRead)
+def update_card(
+    card_id: int,
+    data: CardUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Редактировать слово, перевод или пример карточки"""
+    try:
+        return decks_service.update_card(
+            db, card_id, current_user.id, data.model_dump(exclude_unset=True)
+        )
+    except decks_service.CardNotFound:
+        raise HTTPException(status_code=404, detail="Карточка не найдена")
+
+
+@router.delete("/cards/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_card(
+    card_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Удалить карточку"""
+    try:
+        decks_service.delete_card(db, card_id, current_user.id)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except decks_service.CardNotFound:
+        raise HTTPException(status_code=404, detail="Карточка не найдена")
 
 
 @router.post("/cards/{card_id}/review", response_model=CardReviewResult)

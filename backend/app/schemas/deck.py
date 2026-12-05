@@ -1,10 +1,25 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class DeckCreate(BaseModel):
     title: str = Field(min_length=3, max_length=100)
     language: str = Field(min_length=2, max_length=50)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=500)
+
+
+class DeckUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=100)
+    language: str | None = Field(default=None, min_length=2, max_length=50)
+    description: str | None = Field(default=None, max_length=500)
+
+    @field_validator("title", "language", mode="before")
+    @classmethod
+    def strip_required_fields(cls, value):
+        if value is None:
+            raise ValueError("Поле не может быть пустым")
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class DeckRead(BaseModel):

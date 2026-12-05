@@ -24,6 +24,19 @@ def get_by_id(db: Session, card_id: int) -> Card | None:
     return db.scalar(select(Card).where(Card.id == card_id))
 
 
+def update(db: Session, card: Card, updates: dict) -> Card:
+    for key, value in updates.items():
+        setattr(card, key, value)
+    db.commit()
+    db.refresh(card)
+    return card
+
+
+def delete(db: Session, card: Card) -> None:
+    db.delete(card)
+    db.commit()
+
+
 def update_review(
     db: Session,
     card: Card,
@@ -47,7 +60,6 @@ def update_review(
 
 
 def get_due_by_deck(db: Session, deck_id: int, now: datetime) -> list[Card]:
-    # Берём карточки колоды, у которых уже наступило время повторения
     return list(
         db.scalars(
             select(Card)

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from app.services.srs import preview_intervals
 
@@ -8,7 +8,22 @@ from app.services.srs import preview_intervals
 class CardCreate(BaseModel):
     word: str = Field(min_length=1, max_length=100)
     translation: str = Field(min_length=1, max_length=225)
-    example: str | None = None
+    example: str | None = Field(default=None, max_length=255)
+
+
+class CardUpdate(BaseModel):
+    word: str | None = Field(default=None, min_length=1, max_length=100)
+    translation: str | None = Field(default=None, min_length=1, max_length=225)
+    example: str | None = Field(default=None, max_length=255)
+
+    @field_validator("word", "translation", mode="before")
+    @classmethod
+    def strip_required_fields(cls, value):
+        if value is None:
+            raise ValueError("Поле не может быть пустым")
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class CardRead(BaseModel):
@@ -33,7 +48,6 @@ class CardRead(BaseModel):
 
 
 class CardReview(BaseModel):
-    # Валидация на уровне Pydantic: принимаем только эти три значения
     grade: str = Field(pattern="^(again|hard|easy)$")
 
 

@@ -5,7 +5,6 @@ from app.database import get_db
 from app.schemas.user import Token, UserCreate, UserLogin, UserRead
 from app.services import auth as auth_service
 
-
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
@@ -18,6 +17,7 @@ def register(data: UserCreate, db: Session = Depends(get_db)):
             status_code=status.HTTP_409_CONFLICT,
             detail="Пользователь с такой почтой уже зарегистрирован",
         )
+
 
 @router.post("/login", response_model=Token)
 def login(data: UserLogin, db: Session = Depends(get_db)):

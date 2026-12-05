@@ -2,62 +2,65 @@
 <html lang="ru">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Регистрация: Вспомни</title>
-    <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
-    <link rel="stylesheet" href="style.css">
-    <script src="js/api.js" defer></script>
-    <script src="js/auth.js" defer></script>
-    <script src="js/nav.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация: Cardly</title>
+  <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/nav.js" defer></script>
 </head>
 
 <body>
-    <header class="site-header">
-        <div class="container">
-            <a class="logo" href="index.html">
-                <img src="img/logo.png" alt="" width="42" height="42">
-                <span>Вспомни</span>
-            </a>
-            <nav class="site-nav" aria-label="Основное меню">
-                <ul>
-                    <li><a href="index.html">Главная</a></li>
-                    <li><a href="decks.html">Мои колоды</a></li>
-                    <li><a href="train.html">Тренировка</a></li>
-                    <li><a href="add.html">Добавить</a></li>
-                    <li><a href="account.html">Аккаунт</a></li>
-                </ul>
-            </nav>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <img src="img/logo.png" alt="" width="42" height="42">
+        <span>Cardly</span>
+      </a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="decks.html">Мои колоды</a></li>
+          <li><a href="train.html">Тренировка</a></li>
+          <li><a href="add.html">Добавить</a></li>
+          <li><a href="account.html">Аккаунт</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container" style="max-width: 400px; margin-top: 4rem;">
+      <form class="panel" id="register-form" novalidate>
+        <h1>Регистрация</h1>
+
+        <p class="message message-error" id="auth-error" role="status" hidden></p>
+
+        <div class="field">
+          <label for="name">Имя</label>
+          <input type="text" id="name" name="name" required minlength="2" aria-describedby="name-error">
+          <p class="field-error" id="name-error"></p>
         </div>
-    </header>
-
-    <main id="content">
-        <div class="container" style="max-width: 400px; margin-top: 4rem;">
-            <form class="panel" id="register-form" novalidate>
-                <h1>Регистрация</h1>
-
-                <p class="message message-error" id="auth-error" hidden></p>
-
-                <div class="field">
-                    <label for="name">Имя</label>
-                    <input type="text" id="name" name="name" required minlength="2">
-                </div>
-                <div class="field">
-                    <label for="email">Электронная почта</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-                <div class="field">
-                    <label for="password">Пароль (мин. 8 символов)</label>
-                    <input type="password" id="password" name="password" required minlength="8">
-                </div>
-
-                <button class="btn btn-primary" type="submit" style="width: 100%;">Создать аккаунт</button>
-                <p style="margin-top: 1rem; text-align: center;">
-                    Уже есть аккаунт? <a href="login.html">Войти</a>
-                </p>
-            </form>
+        <div class="field">
+          <label for="email">Электронная почта</label>
+          <input type="email" id="email" name="email" required aria-describedby="email-error">
+          <p class="field-error" id="email-error"></p>
         </div>
-    </main>
+        <div class="field">
+          <label for="password">Пароль (мин. 8 символов)</label>
+          <input type="password" id="password" name="password" required minlength="8" aria-describedby="password-error">
+          <p class="field-error" id="password-error"></p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" style="width: 100%;">Создать аккаунт</button>
+        <p style="margin-top: 1rem; text-align: center;">
+          Уже есть аккаунт? <a href="login.html">Войти</a>
+        </p>
+      </form>
+    </div>
+  </main>
 </body>
 
 </html>

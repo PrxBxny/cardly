@@ -1,8 +1,5 @@
-// js/train.js
-
 const urlParams = new URLSearchParams(window.location.search);
-const rawDeckId = urlParams.get("id");
-const deckId = rawDeckId && /^\d+$/.test(rawDeckId) ? rawDeckId : null;
+const deckId = urlParams.get("id");
 
 let cards = [];
 let currentIndex = 0;
@@ -15,6 +12,7 @@ const deckPicker = document.getElementById("deck-picker");
 const trainDeckList = document.getElementById("train-deck-list");
 const trainEmpty = document.getElementById("train-empty");
 const studyCard = document.getElementById("study-card");
+const trainError = document.getElementById("train-error");
 const wordElement = document.getElementById("word");
 const answerBlock = document.getElementById("answer");
 const translationElement = document.getElementById("translation");
@@ -31,33 +29,6 @@ if (backToDeckLink && deckId) {
   backToDeckLink.href = `deck.html?id=${deckId}`;
 }
 
-function renderStudyMessage(titleText, bodyText, links = []) {
-  studyCard.replaceChildren();
-
-  const h2 = document.createElement("h2");
-  h2.textContent = titleText;
-  studyCard.appendChild(h2);
-
-  const p = document.createElement("p");
-  p.textContent = bodyText;
-  studyCard.appendChild(p);
-
-  if (links.length > 0) {
-    const actions = document.createElement("div");
-    actions.className = "form-actions";
-    actions.style.justifyContent = "center";
-
-    for (const item of links) {
-      const a = document.createElement("a");
-      a.className = item.className;
-      a.href = item.href;
-      a.textContent = item.text;
-      actions.appendChild(a);
-    }
-    studyCard.appendChild(actions);
-  }
-}
-
 async function loadDeckPicker() {
   trainLead.textContent = "Выберите колоду, чтобы начать повторение карточек.";
   counter.hidden = true;
@@ -68,7 +39,7 @@ async function loadDeckPicker() {
 
   try {
     const decks = await apiFetch("/api/decks/");
-    trainDeckList.replaceChildren();
+    trainDeckList.innerHTML = "";
 
     if (decks.length === 0) {
       trainEmpty.hidden = false;
@@ -108,7 +79,7 @@ async function loadDeckPicker() {
     }
   } catch (error) {
     console.error("Ошибка загрузки списка колод:", error);
-    trainEmpty.textContent = error.message || "Не удалось загрузить колоды. Попробуйте обновить страницу.";
+    trainEmpty.textContent = "Не удалось загрузить колоды. Попробуйте обновить страницу.";
     trainEmpty.className = "message message-error";
     trainEmpty.hidden = false;
   }
@@ -133,29 +104,29 @@ async function loadTrainingData() {
       counter.textContent = "Карточек к повторению: 0";
       sessionProgress.max = 1;
       sessionProgress.value = 1;
-      renderStudyMessage(
-        "На сегодня всё повторено! 🎉",
-        "В этой колоде пока нет карточек, которым пора на повторение.",
-        [
-          { className: "btn btn-primary", href: `deck.html?id=${deckId}`, text: "Открыть колоду" },
-          { className: "btn btn-secondary", href: "add.html", text: "Добавить слова" },
-        ]
-      );
+      studyCard.innerHTML = `
+        <h2>На сегодня всё повторено! 🎉</h2>
+        <p>В этой колоде пока нет карточек, которым пора на повторение.</p>
+        <div class="form-actions" style="justify-content: center;">
+          <a class="btn btn-primary" href="deck.html?id=${deckId}">Открыть колоду</a>
+          <a class="btn btn-secondary" href="add.html?deck_id=${deckId}">Добавить слова</a>
+        </div>
+      `;
       return;
     }
 
     showCard();
   } catch (error) {
     console.error("Ошибка загрузки:", error);
-    renderStudyMessage(
-      "Ошибка загрузки",
-      error.message || "Колода не найдена или произошла ошибка сети.",
-      [{ className: "btn btn-secondary", href: "decks.html", text: "К списку колод" }]
-    );
+    studyCard.innerHTML = `<h2>Ошибка загрузки</h2><p>Колода не найдена или произошла ошибка сети.</p>`;
   }
 }
 
 function showCard() {
+  if (trainError) {
+    trainError.hidden = true;
+  }
+
   const card = cards[currentIndex];
   wordElement.textContent = card.word;
   translationElement.textContent = card.translation;
@@ -191,6 +162,9 @@ function showAnswer() {
 
 async function rateCard(grade) {
   const currentCard = cards[currentIndex];
+  if (trainError) {
+    trainError.hidden = true;
+  }
 
   for (const btn of ratingButtons) {
     btn.disabled = true;
@@ -225,7 +199,11 @@ async function rateCard(grade) {
     }
   } catch (error) {
     console.error("Не удалось сохранить прогресс", error);
-    alert(error.message || "Не удалось сохранить оценку. Попробуйте ещё раз.");
+    if (trainError) {
+      trainError.textContent =
+        error.message || "Не удалось сохранить оценку. Попробуйте ещё раз.";
+      trainError.hidden = false;
+    }
   } finally {
     for (const btn of ratingButtons) {
       btn.disabled = false;
@@ -249,9 +227,7 @@ for (const button of ratingButtons) {
   button.addEventListener("click", () => rateCard(button.dataset.grade));
 }
 
-if (rawDeckId !== null && !deckId) {
-  window.location.replace("train.html");
-} else if (!deckId) {
+if (!deckId) {
   loadDeckPicker();
 } else {
   loadTrainingData();

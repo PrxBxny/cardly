@@ -4,6 +4,7 @@ from app.models.card import Card
 from app.models.deck import Deck
 from app.repositories import cards as cards_repo
 from app.repositories import decks as decks_repo
+from app.repositories import reviews as reviews_repo
 from app.services import srs
 
 
@@ -96,6 +97,7 @@ def delete_card(db: Session, card_id: int, user_id: int) -> None:
 
 def review_card(db: Session, card_id: int, user_id: int, grade: str) -> Card:
     card = get_card_or_404(db, card_id, user_id)
+    previous_status = card.status
 
     now = srs.utcnow()
     result = srs.calculate_next_review(
@@ -106,7 +108,7 @@ def review_card(db: Session, card_id: int, user_id: int, grade: str) -> Card:
         now=now,
     )
 
-    return cards_repo.update_review(
+    updated_card = cards_repo.update_review(
         db,
         card,
         status=result.status,
@@ -116,6 +118,17 @@ def review_card(db: Session, card_id: int, user_id: int, grade: str) -> Card:
         next_review_at=result.next_review_at,
         last_reviewed_at=now,
     )
+
+    reviews_repo.create(
+        db,
+        user_id=user_id,
+        card_id=card.id,
+        grade=grade,
+        became_learned=(previous_status != "learned" and result.status == "learned"),
+        reviewed_at=now,
+    )
+
+    return updated_card
 
 
 def get_due_cards(db: Session, deck_id: int, user_id: int) -> list[Card]:

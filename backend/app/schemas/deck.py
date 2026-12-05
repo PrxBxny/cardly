@@ -6,6 +6,13 @@ class DeckCreate(BaseModel):
     language: str = Field(min_length=2, max_length=50)
     description: str | None = Field(default=None, max_length=500)
 
+    @field_validator("title", "language", mode="before")
+    @classmethod
+    def strip_strings(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
 
 class DeckUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=3, max_length=100)

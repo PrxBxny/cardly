@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.card import Card
+from app.models.deck import Deck
 
 
 def create(
@@ -65,5 +66,26 @@ def get_due_by_deck(db: Session, deck_id: int, now: datetime) -> list[Card]:
             select(Card)
             .where(Card.deck_id == deck_id, Card.next_review_at <= now)
             .order_by(Card.next_review_at.asc(), Card.id.asc())
+        ).all()
+    )
+
+
+def count_created_by_user_since(db: Session, user_id: int, since: datetime) -> int:
+    result = db.scalar(
+        select(func.count(Card.id))
+        .join(Deck)
+        .where(Deck.owner_id == user_id, Card.created_at >= since)
+    )
+    return result or 0
+
+
+def get_recent_by_user(db: Session, user_id: int, limit: int = 5) -> list[Card]:
+    return list(
+        db.scalars(
+            select(Card)
+            .join(Deck)
+            .where(Deck.owner_id == user_id)
+            .order_by(Card.created_at.desc(), Card.id.desc())
+            .limit(limit)
         ).all()
     )

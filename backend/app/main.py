@@ -1,7 +1,9 @@
 import os
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -12,6 +14,53 @@ from app.routes import auth, decks, users
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Вспомни")
+
+FIELD_LABELS = {
+    "email": "Электронная почта",
+    "name": "Имя",
+    "password": "Пароль",
+    "title": "Название",
+    "language": "Язык",
+    "description": "Описание",
+    "word": "Слово",
+    "translation": "Перевод",
+    "example": "Пример",
+    "grade": "Оценка",
+}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    errors = []
+    for err in exc.errors():
+        loc = err.get("loc", ())
+        field = str(loc[-1]) if loc else ""
+        label = FIELD_LABELS.get(field, field or "Поле")
+        err_type = err.get("type", "")
+        ctx = err.get("ctx", {})
+        raw_msg = str(err.get("msg", ""))
+
+        if err_type == "missing":
+            msg = f"{label}: обязательное поле"
+        elif err_type == "string_too_short":
+            msg = f"{label}: минимум {ctx.get('min_length', 1)} симв."
+        elif err_type == "string_too_long":
+            msg = f"{label}: максимум {ctx.get('max_length', '')} симв."
+        elif err_type == "string_pattern_mismatch":
+            msg = f"{label}: недопустимое значение"
+        elif err_type == "value_error":
+            if field == "email":
+                msg = "Введите корректный адрес электронной почты"
+            else:
+                clean = raw_msg.removeprefix("Value error, ")
+                msg = f"{label}: {clean}" if label else clean
+        else:
+            msg = f"{label}: некорректное значение"
+
+        errors.append({"loc": list(loc), "msg": msg, "type": err_type})
+
+    return JSONResponse(status_code=422, content={"detail": errors})
+
 
 allowed_origins = [
     origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()

@@ -1,5 +1,3 @@
-// js/deck.js
-
 const urlParams = new URLSearchParams(window.location.search);
 const deckId = urlParams.get("id");
 
@@ -22,6 +20,9 @@ let currentDeck = null;
 
 const editDeckToggle = document.getElementById("edit-deck-toggle");
 const deleteDeckBtn = document.getElementById("delete-deck-btn");
+const deckActionError = document.getElementById("deck-action-error");
+const deckAddCardBtn = document.getElementById("deck-add-card-btn");
+
 const editDeckForm = document.getElementById("edit-deck-form");
 const editDeckTitle = document.getElementById("edit-deck-title");
 const editDeckLanguage = document.getElementById("edit-deck-language");
@@ -97,6 +98,8 @@ async function handleDeleteCard(card) {
     return;
   }
 
+  deckActionError.hidden = true;
+
   try {
     await apiFetch(`/api/decks/cards/${card.id}`, { method: "DELETE" });
     if (String(editCardId.value) === String(card.id)) {
@@ -104,11 +107,14 @@ async function handleDeleteCard(card) {
     }
     await loadDeck();
   } catch (error) {
-    alert(error.message || "Не удалось удалить карточку.");
+    deckActionError.textContent = error.message || "Не удалось удалить карточку.";
+    deckActionError.hidden = false;
   }
 }
 
 async function loadDeck() {
+  deckActionError.hidden = true;
+
   try {
     const deck = await apiFetch(`/api/decks/${deckId}`);
     currentDeck = deck;
@@ -120,6 +126,10 @@ async function loadDeck() {
       LANGUAGE_NAMES[deck.language] || deck.language;
     document.getElementById("deck-due").textContent = deck.due_cards;
     document.getElementById("deck-train-btn").href = `train.html?id=${deck.id}`;
+
+    if (deckAddCardBtn) {
+      deckAddCardBtn.href = `add.html?deck_id=${deck.id}`;
+    }
 
     editDeckToggle.hidden = false;
     deleteDeckBtn.hidden = false;
@@ -256,12 +266,15 @@ deleteDeckBtn.addEventListener("click", async () => {
     return;
   }
 
+  deckActionError.hidden = true;
   deleteDeckBtn.disabled = true;
+
   try {
     await apiFetch(`/api/decks/${deckId}`, { method: "DELETE" });
     window.location.href = "decks.html";
   } catch (error) {
-    alert(error.message || "Не удалось удалить колоду.");
+    deckActionError.textContent = error.message || "Не удалось удалить колоду.";
+    deckActionError.hidden = false;
     deleteDeckBtn.disabled = false;
   }
 });

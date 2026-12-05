@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Добавление карточки и создание новой колоды, итоги недели.">
-  <title>Добавить карточку: Вспомни</title>
+  <title>Добавить карточку: Cardly</title>
   <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
   <script src="js/api.js" defer></script>
@@ -20,7 +20,7 @@
     <div class="container">
       <a class="logo" href="index.html">
         <img src="img/logo.png" alt="" width="42" height="42">
-        <span>Вспомни</span>
+        <span>Cardly</span>
       </a>
       <nav class="site-nav" aria-label="Основное меню">
         <ul>
@@ -48,9 +48,10 @@
             <p class="message message-ok" id="card-status" role="status" hidden></p>
             <div class="field">
               <label for="card-deck">Колода</label>
-              <select id="card-deck" name="deck">
+              <select id="card-deck" name="deck" aria-describedby="card-deck-error">
                 <option value="">Загрузка колод...</option>
               </select>
+              <p class="field-error" id="card-deck-error"></p>
             </div>
             <div class="field">
               <label for="card-word">Слово</label>
@@ -113,15 +114,15 @@
             <dl class="stats">
               <div>
                 <dt>Добавлено</dt>
-                <dd id="added-count">14</dd>
+                <dd id="added-count">0</dd>
               </div>
               <div>
                 <dt>Повторено</dt>
-                <dd>63</dd>
+                <dd id="reviewed-count">0</dd>
               </div>
               <div>
                 <dt>Выучено</dt>
-                <dd>5</dd>
+                <dd id="learned-count">0</dd>
               </div>
             </dl>
           </section>
@@ -139,7 +140,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>
-        © 2026 Вспомни. Слова, которые остаются в памяти.
+        © 2026 Cardly. Слова, которые остаются в памяти.
         Учебный проект по дисциплине «Введение в интернет-технологии».
       </p>
     </div>

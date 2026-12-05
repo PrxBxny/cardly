@@ -1,4 +1,3 @@
-// js/api.js
 const API_URL = ""; // Пустая строка, чтобы запросы шли на тот же домен, где открыт сайт
 
 async function parseResponseBody(response) {

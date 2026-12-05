@@ -1,5 +1,3 @@
-// js/decks.js
-
 const filtersForm = document.getElementById("filters");
 const searchInput = document.getElementById("search");
 const languageSelect = document.getElementById("language");

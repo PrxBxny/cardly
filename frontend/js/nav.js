@@ -1,5 +1,3 @@
-// js/nav.js
-
 function updateNavigation() {
     const navList = document.querySelector(".site-nav ul");
     if (!navList) return;

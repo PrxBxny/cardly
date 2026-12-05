@@ -10,6 +10,13 @@ class CardCreate(BaseModel):
     translation: str = Field(min_length=1, max_length=225)
     example: str | None = Field(default=None, max_length=255)
 
+    @field_validator("word", "translation", mode="before")
+    @classmethod
+    def strip_strings(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
 
 class CardUpdate(BaseModel):
     word: str | None = Field(default=None, min_length=1, max_length=100)

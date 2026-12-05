@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Тренировка карточек: покажите ответ и оцените, насколько легко вы его вспомнили.">
-  <title>Тренировка: Вспомни</title>
+  <meta name="description" content="Тренировка карточек: покажите ответ и оцените, насколько легко вы его Cardlyли.">
+  <title>Тренировка: Cardly</title>
   <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
   <script src="js/api.js" defer></script>
@@ -20,7 +20,7 @@
     <div class="container">
       <a class="logo" href="index.html">
         <img src="img/logo.png" alt="" width="42" height="42">
-        <span>Вспомни</span>
+        <span>Cardly</span>
       </a>
       <nav class="site-nav" aria-label="Основное меню">
         <ul>
@@ -38,7 +38,7 @@
     <div class="container">
       <div class="page-head">
         <h1>Тренировка</h1>
-        <p class="lead" id="train-lead">Колода «<span id="train-deck-title">Загрузка...</span>». Вспомните перевод, затем откройте ответ
+        <p class="lead" id="train-lead">Колода «<span id="train-deck-title">Загрузка...</span>». Cardlyте перевод, затем откройте ответ
           и оцените его.</p>
       </div>
 
@@ -56,6 +56,7 @@
         </div>
 
         <div class="study-card" id="study-card">
+          <p class="message message-error" id="train-error" role="status" hidden></p>
           <p class="study-word" id="word"></p>
 
           <div class="study-answer" id="answer" hidden>
@@ -87,7 +88,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>
-        © 2026 Вспомни. Слова, которые остаются в памяти.
+        © 2026 Cardly. Слова, которые остаются в памяти.
         Учебный проект по дисциплине «Введение в интернет-технологии».
       </p>
     </div>

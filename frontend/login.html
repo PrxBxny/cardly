@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Вход: Вспомни</title>
+  <title>Вход: Cardly</title>
   <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
   <script src="js/api.js" defer></script>
@@ -17,7 +17,7 @@
     <div class="container">
       <a class="logo" href="index.html">
         <img src="img/logo.png" alt="" width="42" height="42">
-        <span>Вспомни</span>
+        <span>Cardly</span>
       </a>
       <nav class="site-nav" aria-label="Основное меню">
         <ul>
@@ -37,15 +37,18 @@
         <h1>Вход</h1>
         <p class="lead">Войдите, чтобы видеть свои колоды.</p>
 
-        <p class="message message-error" id="auth-error" hidden></p>
+        <p class="message message-ok" id="auth-success" role="status" hidden></p>
+        <p class="message message-error" id="auth-error" role="status" hidden></p>
 
         <div class="field">
           <label for="email">Электронная почта</label>
-          <input type="email" id="email" name="email" required>
+          <input type="email" id="email" name="email" required aria-describedby="email-error">
+          <p class="field-error" id="email-error"></p>
         </div>
         <div class="field">
           <label for="password">Пароль</label>
-          <input type="password" id="password" name="password" required>
+          <input type="password" id="password" name="password" required aria-describedby="password-error">
+          <p class="field-error" id="password-error"></p>
         </div>
 
         <button class="btn btn-primary" type="submit" style="width: 100%;">Войти</button>

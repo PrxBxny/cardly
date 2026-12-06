@@ -13,7 +13,7 @@ from app.routes import auth, decks, users
 # Создаём таблицы, которых ещё нет в базе
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Вспомни")
+app = FastAPI(title="Cardly")
 
 FIELD_LABELS = {
     "email": "Электронная почта",
